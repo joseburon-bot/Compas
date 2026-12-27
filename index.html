@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>COMPASS LAB – by Azzura</title>
+<style>
+:root{--bg:#0b1e2d;--card:#173a4f;--acc:#2ec4b6;--or:#ffb703;--tx:#e8f1f5;--mut:#8fb0c0;--red:#ef476f;--line:#2a5570}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#050f17;color:var(--tx);font-family:system-ui,sans-serif}
+#app{height:100dvh;max-width:520px;margin:auto;display:flex;flex-direction:column;background:var(--bg)}
+header{flex:none;position:sticky;top:0;z-index:25;padding:5px 8px 0;background:linear-gradient(#2a5570,var(--bg));border-bottom:1px solid var(--line)}.top{display:flex;align-items:center;justify-content:space-between}
+header .t{text-align:center;line-height:1.1}header h1{margin:0;font-size:17px;letter-spacing:2px}header small{color:var(--mut);font-size:11px}
+.ic{width:38px;height:38px;border-radius:19px;border:0;background:#fff;color:var(--bg);font-size:18px;font-weight:700;padding:0}
+main{flex:1;min-height:0;position:relative}
+section{display:none;position:absolute;inset:0;padding:8px 10px;flex-direction:column;gap:7px}
+section.on{display:flex}
+.fill{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+.fill canvas{width:100%;height:100%;object-fit:contain}
+.row{display:flex;gap:7px}.row>*{flex:1;min-width:0}
+.card{background:var(--card);border-radius:11px;padding:7px 9px;border:1px solid transparent}
+.lab{font-size:10px;color:var(--mut);letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big{font-size:26px;font-weight:700;color:var(--acc);line-height:1.15}
+.cog{background:#3a2e12;border-color:var(--or)}.cog .big{color:var(--or)}
+button,input,select{font:inherit;font-size:14px;border-radius:10px;border:0;padding:9px;width:100%}
+button{background:var(--acc);color:var(--bg);font-weight:700}
+button.sec{background:var(--card);color:var(--tx);border:1px solid var(--acc)}button.danger{background:var(--red);color:#fff}
+input,select{background:#0e2a3b;color:var(--tx);border:1px solid var(--line);padding:7px}
+.src{display:flex;align-items:center;gap:7px;justify-content:center;font-weight:700;font-size:13px;padding:8px;cursor:pointer;text-align:center}
+.src.sel{border-color:var(--acc);background:#1f5a6e}
+.st{font-size:11px;color:var(--mut)}
+.ok{color:var(--acc)}.warn{color:var(--or)}.bad{color:var(--red)}
+.scroll{flex:1;min-height:0;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:5px 3px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--acc);position:sticky;top:0;background:var(--card)}
+nav{display:flex;margin-top:4px}
+nav a{flex:1;text-align:center;padding:5px 0 6px;font-size:11px;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}nav a b{display:block;font-size:15px;font-weight:400}nav a.on{color:var(--acc);font-weight:700;border-bottom-color:var(--acc)}
+#menu{display:none;position:fixed;top:92px;left:8px;right:8px;max-width:504px;margin:auto;z-index:20;background:var(--card);border:1px solid var(--acc);border-radius:12px;overflow:hidden}
+.mi{padding:12px;border-bottom:1px solid var(--line);font-size:14px}.mi:last-child{border:0}
+#sheet,#help{display:none;position:fixed;inset:0;z-index:30;background:#000a;align-items:flex-end;justify-content:center}
+#sheet .box,#help .box{width:100%;max-width:520px;background:var(--bg);border:1px solid var(--acc);border-radius:16px 16px 0 0;padding:12px;display:flex;flex-direction:column;gap:7px}
+#chips{display:flex;gap:3px}#chips span{flex:1;text-align:center;font-size:10px;padding:5px 0;border-radius:6px;background:var(--card);color:var(--mut);border:1px solid transparent}#chips span.d{background:#1f5a6e;color:var(--acc);font-weight:700}#chips span.n{border-color:var(--or);color:var(--or)}
+#startPh{position:absolute;inset:0;margin:auto;width:70%;height:46px;z-index:3}
+@media print{html,body{overflow:visible;background:#fff;color:#000}nav,button,header{display:none}}
+</style></head><body><div id="app">
+
+<header>
+ <div class="top">
+  <button class="ic" onclick="toggleMenu()">☰</button>
+  <div class="t"><h1>COMPASS LAB</h1><small>by Azzura</small></div>
+  <button class="ic" onclick="openHelp()">?</button>
+ </div>
+ <nav>
+ <a class="on" data-t="mesure"><b>🧭</b>Mesure</a><a data-t="courbe"><b>📈</b>Courbe</a><a data-t="histo"><b>🕒</b>Histo</a><a data-t="calib"><b>🛠</b>Calib</a><a data-t="rapport"><b>📄</b>Rapport</a>
+</nav>
+</header>
+<div id="menu">
+ <div class="mi" onclick="openSheet()">📡 Réglages NMEA (UDP/TCP)</div>
+ <div class="mi" onclick="exportCSV();toggleMenu()">⬇ Export CSV</div>
+ <div class="mi" onclick="clearAll();toggleMenu()">🗑 Effacer les mesures</div>
+ <div class="mi" onclick="window.print();toggleMenu()">🖨 Imprimer / PDF</div>
+</div>
+
+<main>
+<!-- MESURE -->
+<section id="s-mesure" class="on">
+ <div class="row">
+  <div class="card src sel" id="src-tel" onclick="setSrc('tel')">📱 TÉLÉPHONE</div>
+  <div class="card src" id="src-nmea" onclick="setSrc('nmea')">📡 NMEA <span class="st" id="nmeaTag">⚙</span></div>
+ </div>
+ <div class="fill"><canvas id="rose" width="500" height="500"></canvas><button id="startPh" onclick="startPhone()">Activer le capteur</button></div>
+ <div class="row">
+  <div class="card"><div class="lab">Cap mesuré</div><div class="big" id="capV">---°</div></div>
+  <div class="card"><div class="lab">Écart</div><div class="big" id="ecV" style="color:#fff">---°</div></div>
+  <div class="card cog"><div class="lab">COG GPS</div><div class="big" id="cogV">---°</div></div>
+ </div>
+ <div id="chips"></div>
+ <button onclick="record()">● ENREGISTRER LA MESURE <span id="cnt"></span></button>
+</section>
+
+<!-- COURBE -->
+<section id="s-courbe">
+ <div class="lab">Courbe de déviation – écarts selon le cap</div>
+ <div class="fill"><canvas id="polar" width="600" height="600"></canvas></div>
+ <div style="height:28%;flex:none" class="fill"><canvas id="lin" width="600" height="260"></canvas></div>
+ <div class="st">Écart positif = cap mesuré supérieur à la référence.</div>
+</section>
+
+<!-- HISTO -->
+<section id="s-histo">
+ <div class="row"><button class="sec" onclick="exportCSV()">⬇ Export CSV</button><button class="danger" onclick="clearAll()">Tout effacer</button></div>
+ <div class="card scroll" style="padding:4px"><table id="hist"></table></div>
+</section>
+
+<!-- CALIB -->
+<section id="s-calib">
+ <div class="lab">Calibration du téléphone</div>
+ <div class="card" id="calBox" style="font-size:13px;line-height:1.7">Activez le capteur dans Mesure.</div>
+ <div class="row">
+  <div><div class="lab">Déclinaison ° (E +)</div><input id="decl" type="number" step="0.1" value="0"></div>
+  <div><div class="lab">Décalage install. °</div><input id="offs" type="number" step="0.5" value="0"></div>
+ </div>
+ <div class="card st" style="line-height:1.5">Dessinez un « 8 » dans l'air, loin des métaux, moteurs, haut-parleurs et aimants. Posez le téléphone à plat, toujours dans la même position qu'à bord. Décalage = 90 si posé en travers.</div>
+</section>
+
+<!-- RAPPORT -->
+<section id="s-rapport">
+ <div class="card"><b>COMPASS LAB – by Azzura</b><div class="st" id="repHead"></div></div>
+ <div class="fill"><canvas id="polar2" width="600" height="600"></canvas></div>
+ <div class="card scroll" style="flex:none;height:26%;padding:4px"><table id="repTab"></table></div>
+ <div class="row"><button onclick="window.print()">🖨 PDF</button><button class="sec" onclick="exportCSV()">⬇ CSV</button></div>
+</section>
+</main>
+
+
+
+<div id="help" onclick="if(event.target==this)closeHelp()"><div class="box" style="max-height:82dvh">
+ <div class="row" style="align-items:center"><b>Aide – COMPASS LAB</b><button class="ic" style="flex:none;width:34px;height:34px" onclick="closeHelp()">✕</button></div>
+ <div class="scroll" style="font-size:13px;line-height:1.5">
+ <p><b>Principe.</b> L'écart de déviation = cap mesuré − cap de référence. On le relève sur un tour complet (un point tous les 15° à 30°).</p>
+ <p><b>Source du cap.</b> <i>Téléphone</i> : magnétomètre, autonome. <i>NMEA</i> : compas du bateau (HDT, HDG, HDM). Touchez NMEA pour régler UDP/TCP, l'adresse et le port (défaut : UDP 255.255.255.255 : 10110).</p>
+ <p><b>COG GPS.</b> Affiché à part en orange : c'est la route fond, pas le cap. Il n'est valide qu'en mouvement (vitesse &gt; 0,8 m/s) et en route stable.</p>
+ <p><b>Référence.</b> L'écart est calculé par rapport au COG GPS. La rangée de 12 caps (000 à 330) se colore au fur et à mesure : turquoise = cap mesuré, cadre orange = cap le plus proche (±10°).</p>
+ <p><b>Mesurer.</b> 1) Calibrez le téléphone. 2) Tenez un cap stable. 3) Touchez ENREGISTRER. 4) Recommencez sur chaque cap.</p>
+ <p><b>Calibration.</b> Faites un « 8 » dans l'air, téléphone à plat, loin des métaux et aimants. Champ normal : 25–65 µT. Décalage = 90 si le téléphone est posé en travers.</p>
+ <p><b>Courbe / Rapport.</b> Graphique polaire et linéaire sur 360°, tableau des écarts. Écart positif = cap mesuré supérieur à la référence.</p>
+ <p><b>Export.</b> Menu ☰ → Export CSV (séparateur « ; », ouvre dans Excel). Les mesures restent dans le téléphone.</p>
+ </div></div></div>
+<!-- FEUILLE NMEA -->
+<div id="sheet" onclick="if(event.target==this)closeSheet()"><div class="box">
+ <div class="row" style="align-items:center"><b>Réglages NMEA</b><button class="ic" style="flex:none;width:34px;height:34px" onclick="closeSheet()">✕</button></div>
+ <div class="row"><button id="bUdp" onclick="pickProto('udp')">UDP</button><button id="bTcp" class="sec" onclick="pickProto('tcp')">TCP</button></div>
+ <div class="row"><div style="flex:2"><div class="lab" id="hostLab">Adresse IP</div><input id="nHost" inputmode="decimal"></div>
+  <div><div class="lab">Port</div><input id="nPort" type="number" inputmode="numeric"></div></div>
+ <div class="lab">Relais WebSocket (navigateur seulement)</div><input id="nRelay">
+ <div class="row"><button onclick="connectNMEA()">Connecter</button><button class="sec" onclick="disconnectNMEA()">Déconnecter</button></div>
+ <div class="row"><button class="sec" onclick="resetNmea()">Valeurs par défaut</button></div>
+ <div class="st" id="nmeaSt">Non connecté</div><div class="st" id="nmeaSum"></div>
+ <div class="st" id="lastNmea" style="font-family:monospace;word-break:break-all">—</div>
+</div></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const norm=a=>((a%360)+360)%360, diff=a=>{a=norm(a);return a>180?a-360:a};
+let src='tel', phone={h:null,acc:null,beta:null,gamma:null,mag:null}, nmea={h:null,cog:null,t:0}, gpsCog=null, ws=null;
+let data=JSON.parse(localStorage.getItem('cl_data')||'[]');
+const save=()=>localStorage.setItem('cl_data',JSON.stringify(data));
+const cur=()=>document.querySelector('section.on').id.slice(2);
+
+function toggleMenu(){const m=$('menu');m.style.display=m.style.display=='block'?'none':'block'}
+function go(t){$('menu').style.display='none';
+ document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x.dataset.t==t));
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='s-'+t));refresh();}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>go(a.dataset.t));
+function setSrc(s){const was=src;src=s;$('src-tel').classList.toggle('sel',s=='tel');$('src-nmea').classList.toggle('sel',s=='nmea');
+ if(s=='nmea'&&was=='nmea')openSheet();if(s=='nmea'&&was!='nmea'&&!ws&&!nmeaOn)openSheet();$('startPh').style.display=(s=='tel'&&!phoneOn)?'block':'none';}
+function openSheet(){$('menu').style.display='none';$('sheet').style.display='flex'}
+function openHelp(){$('menu').style.display='none';$('help').style.display='flex'}
+function closeHelp(){$('help').style.display='none'}
+function closeSheet(){stashForm();$('sheet').style.display='none'}
+
+/* ---- Téléphone ---- */
+let phoneOn=false,gpsSpd=null;
+async function startPhone(){
+ try{
+  if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
+   if(await DeviceOrientationEvent.requestPermission()!=='granted')throw 0;}
+  window.addEventListener('deviceorientationabsolute',onOri,true);
+  window.addEventListener('deviceorientation',onOri,true);
+  if('Magnetometer' in window){try{const m=new Magnetometer({frequency:10});m.onreading=()=>{phone.mag=Math.hypot(m.x,m.y,m.z)};m.start();}catch(e){}}
+  if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{const c=p.coords;
+    gpsCog=(c.heading!=null&&!isNaN(c.heading)&&c.speed>0.8)?c.heading:null;gpsSpd=c.speed;},()=>{},{enableHighAccuracy:true});
+  phoneOn=true;$('startPh').style.display='none';
+ }catch(e){alert('Capteur refusé ou indisponible (HTTPS requis).');}
+}
+function onOri(e){phone.beta=e.beta;phone.gamma=e.gamma;let h=null;
+ if(e.webkitCompassHeading!=null){h=e.webkitCompassHeading;phone.acc=e.webkitCompassAccuracy;}
+ else if((e.absolute||e.type=='deviceorientationabsolute')&&e.alpha!=null){h=360-e.alpha;}
+ if(h!=null)phone.h=h;}
+function phoneHeading(){return phone.h==null?null:norm(phone.h+(+$('decl').value||0)+(+$('offs').value||0));}
+
+/* ---- NMEA ---- */
+let nmeaOn=false;
+function disconnectWS(){if(ws){ws.close();ws=null;}}
+function checksumOK(s){const i=s.indexOf('*');if(i<0)return true;let c=0;for(let k=1;k<i;k++)c^=s.charCodeAt(k);return c===parseInt(s.slice(i+1,i+3),16);}
+function parseNMEA(s){const k=s.indexOf('$');if(k<0)return;s=s.slice(k).trim();if(!checksumOK(s))return;
+ const f=s.split('*')[0].split(','),id=f[0].slice(3);
+ if(id=='HDT'&&f[1]){nmea.h=+f[1];nmea.type='HDT';nmea.t=Date.now();}
+ else if(id=='HDG'&&f[1]){let h=+f[1];if(f[2])h+=(f[3]=='W'?-1:1)*+f[2];nmea.h=norm(h);nmea.type='HDG';nmea.t=Date.now();}
+ else if(id=='HDM'&&f[1]){nmea.h=+f[1];nmea.type='HDM';nmea.t=Date.now();}
+ else if(id=='RMC'&&f[8]&&f[2]=='A'){nmea.cog=+f[8];nmea.sog=+f[7];nmea.tc=Date.now();}
+ else if(id=='VTG'&&f[1]){nmea.cog=+f[1];nmea.tc=Date.now();}}
+const NDEF={proto:'udp',udp:{host:'255.255.255.255',port:10110},tcp:{host:'192.168.1.1',port:10110},relay:'ws://localhost:8765'};
+let store=JSON.parse(JSON.stringify(NDEF));try{Object.assign(store,JSON.parse(localStorage.getItem('cl_nmea2')||'{}'))}catch(e){}
+let nset={},curP=store.proto;
+function pickProto(p){stashForm();curP=p;store.proto=p;fillForm();}
+function stashForm(){store[curP]={host:$('nHost').value.trim(),port:+$('nPort').value||10110};store.relay=$('nRelay').value.trim();store.proto=curP;
+ nset={proto:curP,host:store[curP].host,port:store[curP].port,relay:store.relay};localStorage.setItem('cl_nmea2',JSON.stringify(store));
+ $('nmeaSum').textContent='Actif : '+curP.toUpperCase()+' '+nset.host+':'+nset.port;}
+function fillForm(){$('nHost').value=store[curP].host;$('nPort').value=store[curP].port;$('nRelay').value=store.relay;
+ $('bUdp').className=curP=='udp'?'':'sec';$('bTcp').className=curP=='tcp'?'':'sec';
+ $('hostLab').textContent=curP=='udp'?'Adresse (diffusion ou émetteur)':'IP du serveur NMEA';stashForm();}
+function resetNmea(){store=JSON.parse(JSON.stringify(NDEF));localStorage.removeItem('cl_nmea2');curP='udp';fillForm();}
+const NP=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.NmeaNet;
+let nbuf='',wantNmea=false,retryT=null;
+function connectNMEA(){stashForm();clearTimeout(retryT);disconnectWS();nbuf='';
+ if(NP){
+  if(nset.proto=='tcp'&&(!nset.host||nset.host=='255.255.255.255')){$('nmeaSt').innerHTML='<span class="bad">TCP : saisissez l\'IP du boîtier NMEA</span>';return}
+  wantNmea=true;$('nmeaSt').textContent='Connexion '+nset.proto.toUpperCase()+' '+nset.host+':'+nset.port+'…';
+  NP.start({proto:nset.proto,host:nset.host,port:nset.port}).catch(e=>{$('nmeaSt').innerHTML='<span class="bad">Erreur – '+(e.message||e)+'</span>'});return;}
+ try{ws=new WebSocket(nset.relay);}catch(e){$('nmeaSt').innerHTML='<span class="bad">URL du relais invalide</span>';return}
+ ws.onopen=()=>{ws.send(JSON.stringify({proto:nset.proto,host:nset.host,port:nset.port}));nmeaOn=true;$('nmeaSt').textContent='Relais connecté, ouverture '+nset.proto.toUpperCase()+'…'};
+ ws.onclose=()=>{nmeaOn=false;$('nmeaSt').textContent='Déconnecté'};
+ ws.onerror=()=>$('nmeaSt').innerHTML='<span class="bad">NMEA disponible dans l\'APK (ou lancez relay.py)</span>';
+ ws.onmessage=m=>{const d=String(m.data);if(d[0]=='{'){try{$('nmeaSt').textContent=JSON.parse(d).status}catch(e){}return}onNmeaText(d)};}
+function disconnectNMEA(){wantNmea=false;clearTimeout(retryT);disconnectWS();if(NP)NP.stop().catch(()=>{});nmeaOn=false;$('nmeaSt').textContent='Déconnecté';}
+function onNmeaText(t){$('lastNmea').textContent=t.trim().split(/\r?\n/).pop();t.split(/\r?\n/).forEach(parseNMEA);}
+if(NP){
+ NP.addListener('data',e=>{nbuf+=e.text+(e.whole?'\n':'');const L=nbuf.split(/\r?\n|\r/);nbuf=L.pop().slice(-512);L.forEach(l=>{if(l.trim())$('lastNmea').textContent=l.trim();parseNMEA(l)});});
+ NP.addListener('state',()=>{nmeaOn=true;$('nmeaSt').innerHTML='<span class="ok">Port ouvert, en attente de trames</span>'});
+ NP.addListener('error',e=>{nmeaOn=false;$('nmeaSt').innerHTML='<span class="bad">'+(e.message||'Erreur')+' – nouvel essai dans 5 s</span>';if(wantNmea)retryT=setTimeout(connectNMEA,5000)});}
+window.onNMEA=onNmeaText;
+['nHost','nPort','nRelay'].forEach(i=>$(i).oninput=stashForm);fillForm();
+
+/* ---- Valeurs ---- */
+function curHeading(){return src=='tel'?phoneHeading():(Date.now()-nmea.t<5000?nmea.h:null);}
+function curCog(){return src=='nmea'&&nmea.cog!=null&&Date.now()-(nmea.tc||0)<5000?nmea.cog:gpsCog;}
+function curRef(){return curCog();}
+
+/* ---- Dessin ---- */
+function drawRose(){
+ const g=$('rose').getContext('2d'),W=500,cx=250,R=205;g.clearRect(0,0,W,W);
+ const h=curHeading(),cog=curCog();
+ g.save();g.translate(cx,cx+8);g.rotate((h!=null?-h:0)*Math.PI/180);
+ g.fillStyle='#0b1e2d';g.strokeStyle='#2a5570';g.lineWidth=4;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.stroke();
+ for(let d=0;d<360;d+=5){const l=d%30==0?24:(d%10==0?14:7);g.strokeStyle='#8fb0c0';g.lineWidth=d%30==0?2:1;
+  g.save();g.rotate(d*Math.PI/180);g.beginPath();g.moveTo(0,-R);g.lineTo(0,-R+l);g.stroke();
+  if(d%30==0){g.fillStyle=d%90==0?'#2ec4b6':'#e8f1f5';g.font='bold '+(d%90==0?24:15)+'px sans-serif';g.textAlign='center';g.fillText(d%90==0?'NESW'[d/90]:d,0,-R+50);}g.restore();}
+ if(cog!=null){g.save();g.rotate(cog*Math.PI/180);g.strokeStyle='#ffb703';g.lineWidth=6;g.setLineDash([12,9]);g.beginPath();g.moveTo(0,0);g.lineTo(0,-R+64);g.stroke();
+  g.setLineDash([]);g.fillStyle='#ffb703';g.beginPath();g.moveTo(0,-R+52);g.lineTo(-9,-R+74);g.lineTo(9,-R+74);g.fill();g.restore();}
+ g.restore();
+ g.fillStyle='#2ec4b6';g.beginPath();g.moveTo(cx,cx+8-R+2);g.lineTo(cx-14,cx+8-R-20);g.lineTo(cx+14,cx+8-R-20);g.fill();
+ g.fillStyle='#e8f1f5';g.font='bold 18px sans-serif';g.textAlign='center';g.fillText(h!=null?Math.round(h)+'°':'—',cx,cx+14);
+}
+function polar(cv){
+ const g=cv.getContext('2d'),W=cv.width,cx=W/2,R=W/2-42,max=Math.max(5,...data.map(d=>Math.abs(d.ecart)))+1;
+ g.clearRect(0,0,W,W);g.fillStyle='#0b1e2d';g.fillRect(0,0,W,W);
+ g.strokeStyle='#2a5570';g.fillStyle='#8fb0c0';g.font='14px sans-serif';g.textAlign='center';
+ for(let i=1;i<=3;i++){g.beginPath();g.arc(cx,cx,R*i/3,0,7);g.stroke();}
+ g.fillText('+'+max.toFixed(0)+'°',cx+22,cx-R+14);g.fillText('−'+max.toFixed(0)+'°',cx+22,cx-14);
+ for(let d=0;d<360;d+=30){const a=d*Math.PI/180;g.beginPath();g.moveTo(cx,cx);g.lineTo(cx+R*Math.sin(a),cx-R*Math.cos(a));g.stroke();
+  g.fillText(d,cx+(R+22)*Math.sin(a),cx-(R+22)*Math.cos(a)+5);}
+ const rad=e=>R*(0.5+0.5*e/max),pts=[...data].sort((a,b)=>a.cap-b.cap);
+ g.strokeStyle='#8fb0c0';g.setLineDash([4,4]);g.beginPath();g.arc(cx,cx,R*0.5,0,7);g.stroke();g.setLineDash([]);g.fillText('0°',cx+14,cx-R*0.5+14);
+ if(pts.length){g.strokeStyle='#2ec4b6';g.lineWidth=3;g.beginPath();
+  pts.concat(pts.length>2?[pts[0]]:[]).forEach((p,i)=>{const a=p.cap*Math.PI/180,r=rad(p.ecart),x=cx+r*Math.sin(a),y=cx-r*Math.cos(a);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+  pts.forEach(p=>{const a=p.cap*Math.PI/180,r=rad(p.ecart);g.fillStyle=p.ecart>=0?'#2ec4b6':'#ffb703';g.beginPath();g.arc(cx+r*Math.sin(a),cx-r*Math.cos(a),5,0,7);g.fill();});}
+ g.lineWidth=1;
+}
+function linear(cv){
+ const g=cv.getContext('2d'),W=cv.width,H=cv.height,m=34,max=Math.max(5,...data.map(d=>Math.abs(d.ecart)))+1;
+ g.fillStyle='#0b1e2d';g.fillRect(0,0,W,H);g.strokeStyle='#2a5570';g.fillStyle='#8fb0c0';g.font='13px sans-serif';g.textAlign='center';
+ const X=a=>m+(W-2*m)*a/360,Y=e=>H/2-(H/2-m/2)*e/max;
+ for(let d=0;d<=360;d+=45){g.beginPath();g.moveTo(X(d),8);g.lineTo(X(d),H-22);g.stroke();g.fillText(d,X(d),H-6)}
+ g.strokeStyle='#8fb0c0';g.beginPath();g.moveTo(m,Y(0));g.lineTo(W-m,Y(0));g.stroke();
+ const pts=[...data].sort((a,b)=>a.cap-b.cap);g.strokeStyle='#2ec4b6';g.lineWidth=2;g.beginPath();
+ pts.forEach((p,i)=>i?g.lineTo(X(p.cap),Y(p.ecart)):g.moveTo(X(p.cap),Y(p.ecart)));g.stroke();
+ pts.forEach(p=>{g.fillStyle='#2ec4b6';g.beginPath();g.arc(X(p.cap),Y(p.ecart),4,0,7);g.fill()});
+}
+
+/* ---- Mesures ---- */
+const TG=[...Array(12).keys()].map(i=>i*30);
+function nearTarget(h){if(h==null)return null;const t=Math.round(norm(h)/30)%12*30;return Math.abs(diff(h-t))<=10?t:null;}
+function drawChips(h){const done=new Set(data.map(d=>nearTarget(d.cap)).filter(x=>x!=null)),n=nearTarget(h);
+ $('chips').innerHTML=TG.map(t=>`<span class="${done.has(t)?'d':''} ${t===n?'n':''}">${String(t).padStart(3,'0')}</span>`).join('');}
+function record(){
+ const h=curHeading();if(h==null){alert('Aucun cap disponible.');return;}
+ const ref=curRef(),cog=curCog(),tg=nearTarget(h),nom=tg!=null?tg:h;
+ data.push({t:new Date().toISOString(),src:src=='tel'?'TEL':'NMEA',cap:+h.toFixed(1),nominal:+nom.toFixed(1),
+  cog:cog!=null?+cog.toFixed(1):null,ref:ref!=null?+ref.toFixed(1):null,ecart:ref!=null?+diff(h-ref).toFixed(1):0,note:'',mag:phone.mag?+phone.mag.toFixed(1):null});
+ if(ref==null)alert('Pas de COG valide : avancez plus vite et en route stable. Mesure enregistrée avec un écart de 0.');
+ save();navigator.vibrate&&navigator.vibrate(40);refresh();}
+function tableHTML(){const s=[...data].sort((a,b)=>a.cap-b.cap);
+ return '<tr><th>Cap</th><th>Réf.</th><th>COG</th><th>Écart</th></tr>'+s.map(d=>`<tr><td>${d.cap}°</td><td>${d.ref??'—'}</td><td>${d.cog??'—'}</td><td class="${Math.abs(d.ecart)>5?'warn':'ok'}">${d.ecart>0?'+':''}${d.ecart}°</td></tr>`).join('');}
+function refresh(){
+ const t=cur(),h=curHeading(),cog=curCog(),ref=curRef();
+ if(t=='mesure'){
+  $('capV').textContent=h!=null?Math.round(h)+'°':'---°';
+  $('cogV').textContent=cog!=null?Math.round(cog)+'°':'---°';
+  const e=(h!=null&&ref!=null)?diff(h-ref):null;$('ecV').textContent=e!=null?(e>0?'+':'')+e.toFixed(1)+'°':'---°';
+  $('cnt').textContent=data.length?'('+data.length+')':'';
+  $('nmeaTag').textContent=nmeaOn?'●':'⚙';$('nmeaTag').style.color=nmeaOn?'#2ec4b6':'';
+  drawRose();drawChips(h);}
+ if(t=='courbe'){polar($('polar'));linear($('lin'));}
+ if(t=='rapport'){polar($('polar2'));$('repTab').innerHTML=tableHTML();
+  const e=data.map(d=>d.ecart);$('repHead').textContent=new Date().toLocaleString('fr-FR')+' – '+data.length+' mesures'+(e.length?' – max ±'+Math.max(...e.map(Math.abs)).toFixed(1)+'° – moy. '+(e.reduce((a,b)=>a+b,0)/e.length).toFixed(1)+'°':'');}
+ if(t=='histo'&&!histKey||t=='histo'&&histKey!=data.length){histKey=data.length;
+  $('hist').innerHTML='<tr><th>Heure</th><th>Src</th><th>Cap</th><th>COG</th><th>Écart</th><th></th></tr>'+[...data].reverse().map((d,i)=>`<tr><td>${d.t.slice(11,19)}</td><td>${d.src}</td><td>${d.cap}°</td><td>${d.cog??'—'}</td><td>${d.ecart}°</td><td onclick="del(${data.length-1-i})">🗑</td></tr>`).join('');}
+ if(t=='calib'){const cb=$('calBox');
+  if(phone.h==null){cb.innerHTML='En attente du capteur… (onglet Mesure → Activer)';}else{
+   const flat=Math.abs(phone.beta)<10&&Math.abs(phone.gamma)<10,mag=phone.mag,mc=mag==null?'':(mag>25&&mag<65?'ok':'bad'),acc=phone.acc;
+   cb.innerHTML=`<div class="${flat?'ok':'warn'}">Orientation : ${flat?'à plat ✔':'incliné – posez à plat'} (${phone.beta?.toFixed(0)}° / ${phone.gamma?.toFixed(0)}°)</div>
+   <div class="${mc}">Champ magnétique : ${mag!=null?mag.toFixed(0)+' µT '+(mc=='ok'?'✔':'✖ perturbé'):'non mesurable'}</div>
+   <div class="${acc==null?'':(acc>=0&&acc<=20?'ok':'bad')}">Précision boussole : ${acc!=null&&acc>=0?'±'+acc.toFixed(0)+'°':'non fournie'}</div>`;}}
+}
+let histKey=null;
+function del(i){data.splice(i,1);save();histKey=null;refresh();}
+function clearAll(){if(confirm('Effacer toutes les mesures ?')){data=[];save();histKey=null;refresh();}}
+function exportCSV(){
+ const hd=['horodatage','source','cap_mesure','cap_nominal','COG_GPS','reference','ecart','champ_uT','note'];
+ const rows=data.map(d=>[d.t,d.src,d.cap,d.nominal,d.cog??'',d.ref??'',d.ecart,d.mag??'',(d.note||'').replace(/;/g,',')]);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[hd,...rows].map(r=>r.join(';')).join('\n')],{type:'text/csv'}));
+ a.download='compass_lab_'+new Date().toISOString().slice(0,10)+'.csv';a.click();}
+setInterval(refresh,200);refresh();
+</script></body></html>
